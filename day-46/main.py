@@ -1,21 +1,15 @@
-from bs4 import BeautifulSoup
+date = input("Which year do you want to travel to? Type the date in this format YYYY-MM-DD\n")
+
 import requests
+from bs4 import BeautifulSoup
 
-traveltodate = input("Which year do you want to travel to? Type the " \
-"date in this formt YYYY-MM-DD\n")
+URL = f"https://appbrewery.github.io/bakeboard-hot-100/{date}/"
+header = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36"}
 
-URL = f"https://appbrewery.github.io/bakeboard-hot-100/{traveltodate}"
+response = requests.get(URL, headers=header)
+print(response.status_code)
 
-response = requests.get(URL)
-music_html = response.text
-
-soup = BeautifulSoup(music_html, "html.parser")
-
-music_text = soup.find_all(name="h3", class_="chart-entry__title")
-
-song_titles = []
-for music in music_text:
-    title = music.get_text()
-    song_titles.append(title)
-
-print(song_titles)
+soup = BeautifulSoup(response.text, "html.parser")
+song_names = [tag.getText().strip() for tag in soup.select("h3")]
+print(len(song_names))
+print(song_names)
